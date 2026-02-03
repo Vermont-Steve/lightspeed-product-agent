@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  #dropZone {
+    width: 400px;
+    height: 150px;
+    border: 2px dashed #aaa;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    margin-bottom: 10px;
+    text-align: center;
+    cursor: pointer;
+  }
+  #dropZone.dragover {
+    border-color: #333;
+    color: #333;
+    background-color: #f0f0f0;
+  }
+  #thumbnails {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .thumb-container {
+    position: relative;
+    display: inline-block;
+  }
+  .thumb-container img {
+    max-width: 80px;
+    max-height: 80px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+  .remove-btn {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 14px;
+    padding: 0;
+  }
+</style>
+</head>
+<body>
+
+<h2>Lightspeed Product Agent</h2>
+
+<label for="productInfo">Product Details / Instructions:</label><br>
+<textarea id="productInfo" rows="4" cols="50" placeholder="Enter details like color, material, features..."></textarea>
+<br><br>
+
+<div id="dropZone">Drag & Drop Images Here or Click to Select</div>
+<input type="file" id="fileInput" multiple style="display:none;">
+<div id="thumbnails"></div>
+<br>
+
+<button onclick="send()">Generate Description</button>
+<br><br>
+
+<label for="out">Product Description:</label><br>
+<textarea id="out" rows="15" cols="60" readonly></textarea>
+<br><br>
+
+<button onclick="copyToClipboard()">Copy to Clipboard</button>
+
+<script>
+const dropZone = document.getElementById("dropZone");
+const fileInput = document.getElementById("fileInput");
+const thumbnails = document.getElementById("thumbnails");
+let files = [];
+
+// Prevent default behavior for the whole page
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => e.preventDefault());
+
+// Click drop zone opens file selector
+dropZone.addEventListener("click", () => fileInput.click());
+
+// Handle new files from file input
+fileInput.addEventListener("change", (e) => {
+  files = files.concat(Array.from(e.target.files));
+  updateThumbnails();
+});
+
+// Drag over
+dropZone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dropZone.classList.add("dragover");
+});
+
+// Drag leave
+dropZone.addEventListener("dragleave", (e) => {
+  dropZone.classList.remove("dragover");
+});
+
+// Drop files
+dropZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropZone.classList.remove("dragover");
+  files = files.concat(Array.from(e.dataTransfer.files));
+  updateThumbnails();
+});
+
+// Update thumbnails preview
+function updateThumbnails() {
+  thumbnails.innerHTML = "";
+  files.forEach((file, index) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const container = document.createElement("div");
+      container.className = "thumb-container";
+
+      const img = document.createElement("img");
+      img.src = e.target.result;
+
+      const btn = document.createElement("button");
+      btn.className = "remove-btn";
+      btn.innerText = "×";
+      btn.onclick = () => {
+        files.splice(index, 1);
+        updateThumbnails();
+      };
+
+      container.appendChild(img);
+      container.appendChild(btn);
+      thumbnails.appendChild(container);
+    };
+    reader.readAsDataURL(file);
+  });
+  dropZone.textContent = files.map(f => f.name).join(", ");
+}
+
+// Send images and product info to backend
+async function send() {
+  if (!files.length) {
+    alert("Please upload at least one image.");
+    return;
+  }
+
+  const productInfo = document.getElementById("productInfo").value;
+  const form = new FormData();
+
+  for (let f of files) {
+    form.append("images", f);
+  }
+  form.append("info", productInfo);
+
+  const res = await fetch("http://localhost:3000/analyze", {
+    method: "POST",
+    body: form
+  });
+
+  const data = await res.json();
+  document.getElementById("out").value = data.text;
+}
+
+// Copy to clipboard
+function copyToClipboard() {
+  const output = document.getElementById("out");
+  output.select();
+  output.setSelectionRange(0, 99999);
+  document.execCommand("copy");
+  alert("Product description copied to clipboard!");
+}
+</script>
+
+</body>
+</html>

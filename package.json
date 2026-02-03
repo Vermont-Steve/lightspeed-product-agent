@@ -1,0 +1,29 @@
+{
+  "name": "product-agent",
+  "type": "module",
+  "version": "1.0.0",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.22.1",
+    "marked": "^17.0.1",
+    "multer": "^1.4.5-lts.1",
+    "node-fetch": "^3.3.2"
+  },
+  "description": "��#\u0000 \u0000A\u0000g\u0000e\u0000n\u0000t\u0000\r\u0000 \u0000",
+  "main": "Server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vermont-Steve/Agent.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Vermont-Steve/Agent/issues"
+  },
+  "homepage": "https://github.com/Vermont-Steve/Agent#readme"
+}
